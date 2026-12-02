@@ -6,3 +6,6 @@ node_modules/
 chatbot/config.php
 api/config.php
 .git/
+
+.vercel
+.env*.local

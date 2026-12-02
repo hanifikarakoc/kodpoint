@@ -5,47 +5,73 @@ class ChatGPT {
     private $languageModel;
     private $systemMessage;
 
-    public function __construct($apiKey, $languageModel, $systemMessage, $endpoint = 'https://api.openai.com/v1/') {
-        $this->endpoint = $endpoint;
-        $this->apiKey = $apiKey;
-        $this->languageModel = $languageModel;
-        $this->systemMessage = $systemMessage;
+    public function __construct(
+        $apiKey,
+        $languageModel = 'gemini-2.5-flash',
+        $systemMessage = '',
+        $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'
+    ) {
+        $this->endpoint = rtrim($endpoint, '/') . '/';
+        $this->apiKey = trim((string) $apiKey);
+        $this->languageModel = trim((string) $languageModel) ?: 'gemini-2.5-flash';
+        $this->systemMessage = trim((string) $systemMessage);
     }
 
     public function sendMessage($question, $sessionId = null) {
+        $url = $this->endpoint . rawurlencode($this->languageModel) . ':generateContent';
+
         $headers = [
-            'Authorization: Bearer ' . $this->apiKey,
             'Content-Type: application/json',
+            'x-goog-api-key: ' . $this->apiKey,
         ];
 
         $data = [
-            'messages' => [
-                ['role' => 'system', 'content' => $this->systemMessage],
-                ['role' => 'user', 'content' => $question]
+            'contents' => [
+                [
+                    'role' => 'user',
+                    'parts' => [
+                        ['text' => (string) $question]
+                    ]
+                ]
             ],
-            'model' => $this->languageModel,
+            'generationConfig' => [
+                'temperature' => 0.7,
+            ]
         ];
 
-        if ($sessionId) {
-            $data['session_id'] = $sessionId;
+        if ($this->systemMessage !== '') {
+            $data['system_instruction'] = [
+                'parts' => [
+                    ['text' => $this->systemMessage]
+                ]
+            ];
         }
 
-        $ch = curl_init($this->endpoint . 'chat/completions');
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, 'POST');
-        curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($data));
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => json_encode($data, JSON_UNESCAPED_UNICODE),
+            CURLOPT_HTTPHEADER => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 25,
+        ]);
 
         $response = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+
         if ($response === false) {
             $error = curl_error($ch);
             curl_close($ch);
-            throw new Exception("Curl request error: $error");
+            throw new Exception("Bağlantı hatası: $error");
         }
 
         curl_close($ch);
 
-        return $response;
-    }    
+        return [
+            'http_code' => $httpCode,
+            'body' => $response,
+        ];
+    }
 }
 ?>

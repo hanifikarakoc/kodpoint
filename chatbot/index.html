@@ -82,6 +82,21 @@
                 }
             });
 
+            function escapeHtml(str) {
+                return String(str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;")
+                    .replace(/'/g, "&#039;");
+            }
+
+            function formatBotReply(text) {
+                return escapeHtml(text)
+                    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                    .replace(/\n/g, "<br>");
+            }
+
             function sendMessage() {
                 const value = $("#data").val().trim();
                 if (value === "") return;
@@ -94,7 +109,7 @@
                                 <i class="fa-solid fa-user" style="color: #94a3b8; font-size: 20px; margin-top: 7px; margin-left: 8px;"></i>
                             </div>
                             <div class="msg-header">
-                                <p>${value}</p>
+                                <p>${escapeHtml(value)}</p>
                             </div>
                         </div>
                     </div>`;
@@ -105,6 +120,7 @@
 
                 // Add Bot Loading Placeholder
                 const botId = "chat-" + messageIndex;
+                messageIndex++;
                 const botMsg = `
                     <div class="bot-inbox inbox">
                         <div class="wrap">
@@ -125,7 +141,7 @@
                     type: "POST",
                     data: { soru: value },
                     success: function (result) {
-                        $(`#${botId}`).html(`<p>${result}</p>`);
+                        $(`#${botId}`).html(`<p>${formatBotReply(result)}</p>`);
                         $(`#${botId} p`).t({
                             speed: 15,
                             blink: false,
@@ -133,7 +149,6 @@
                                 $(".t-caret").fadeOut();
                             }
                         });
-                        messageIndex++;
                         chatContainer.scrollTop(chatContainer[0].scrollHeight);
                     },
                     error: function() {
