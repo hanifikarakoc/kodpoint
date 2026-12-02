@@ -30,7 +30,7 @@ function getConfigValue(array $keys, $default = '') {
 $defaultSystemMsg = 'Sen Kodpoint ekibi tarafından geliştirilen yapay zeka asistanısın. Kodpoint; web sitesi tasarımı ve kurulumu, yazılım destek hizmetleri, SEO, dijital pazarlama ve CRM çözümleri sunar. Kullanıcılara Türkçe, samimi, net ve yardımcı yanıtlar ver.';
 
 $apiKey = getConfigValue(['GEMINI_API_KEY', 'GOOGLE_API_KEY'], '');
-$model  = getConfigValue(['GEMINI_MODEL'], 'gemini-2.5-flash');
+$model  = getConfigValue(['GEMINI_MODEL'], 'gemini-3.5-flash-lite');
 $sysMsg = getConfigValue(['CHATBOT_SYSTEM_MSG'], $defaultSystemMsg);
 
 $cumle = isset($_POST['soru']) ? trim((string) $_POST['soru']) : '';

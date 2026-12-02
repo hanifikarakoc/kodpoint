@@ -7,13 +7,13 @@ class ChatGPT {
 
     public function __construct(
         $apiKey,
-        $languageModel = 'gemini-2.5-flash',
+        $languageModel = 'gemini-3.5-flash-lite',
         $systemMessage = '',
         $endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/'
     ) {
         $this->endpoint = rtrim($endpoint, '/') . '/';
         $this->apiKey = trim((string) $apiKey);
-        $this->languageModel = trim((string) $languageModel) ?: 'gemini-2.5-flash';
+        $this->languageModel = trim((string) $languageModel) ?: 'gemini-3.5-flash-lite';
         $this->systemMessage = trim((string) $systemMessage);
     }
 
